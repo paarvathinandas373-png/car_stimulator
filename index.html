@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX 3D — Bespoke Automotive Configurator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="brand-mark">
+        <span class="brand-dot"></span>
+        <div>
+          <span class="brand-title">APEX 3D</span>
+          <span class="brand-sub">BESPOKE CONFIGURATOR</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="select-pill" title="Select Country / Region">
+          <span class="pill-label">Country</span>
+          <select id="countrySelect"></select>
+        </label>
+
+        <label class="select-pill" title="Select Currency">
+          <span class="pill-label">Currency</span>
+          <select id="currencySelect"></select>
+        </label>
+
+        <label class="toggle-pill" title="Include regional VAT / GST / import duty">
+          <input type="checkbox" id="includeTaxToggle" checked />
+          <span>Incl. Regional Tax</span>
+        </label>
+
+        <button class="btn-ghost" id="resetBtn" title="Reset customizations to factory stock">Reset</button>
+        <button class="btn-ghost" id="screenshotBtn" title="Save 3D studio snapshot">Snapshot</button>
+        <button class="btn-primary" id="quoteBtn">Itemized Quote</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- 3D Viewport -->
+      <section class="viewport-pane">
+        <div id="canvasContainer" class="canvas-container"></div>
+
+        <!-- Vehicle Info HUD -->
+        <div class="hud-top-left" id="vehicleHud">
+          <div class="hud-badge-row">
+            <span class="hud-brand" id="hudBrand">PORSCHE</span>
+            <span class="hud-year" id="hudYear">2025</span>
+            <span class="hud-cat" id="hudCat">Track Supercar</span>
+          </div>
+          <h1 class="hud-model" id="hudModel">911 GT3 RS</h1>
+          <div class="hud-specs" id="hudSpecs"></div>
+        </div>
+
+        <!-- Studio & Camera Bar -->
+        <div class="hud-bottom-bar">
+          <div class="camera-pills" id="cameraPills">
+            <button class="cam-btn active" data-cam="hero">3/4 Hero</button>
+            <button class="cam-btn" data-cam="front">Front</button>
+            <button class="cam-btn" data-cam="side">Side</button>
+            <button class="cam-btn" data-cam="rear">Rear</button>
+            <button class="cam-btn" data-cam="top">Top</button>
+            <button class="cam-btn" data-cam="wheel">Wheels</button>
+            <button class="cam-btn" data-cam="interior">Cabin</button>
+          </div>
+
+          <div class="studio-actions">
+            <button class="cam-btn" id="autoRotateBtn">Auto-Spin</button>
+            <button class="cam-btn active" id="headlightsBtn">Lights On</button>
+            <select id="envSelect" class="env-select" title="Studio Lighting">
+              <option value="showroom">Showroom</option>
+              <option value="sunset">Sunset</option>
+              <option value="neon">Neon Night</option>
+              <option value="track">Track Day</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Customizer Sidebar -->
+      <aside class="customizer-pane">
+        <nav class="tab-bar" id="tabBar">
+          <button class="tab-btn active" data-tab="vehicle">Vehicle</button>
+          <button class="tab-btn" data-tab="paint">Paint &amp; Wrap</button>
+          <button class="tab-btn" data-tab="wheels">Wheels</button>
+          <button class="tab-btn" data-tab="aero">Aero</button>
+          <button class="tab-btn" data-tab="details">Details</button>
+        </nav>
+
+        <div class="tab-content" id="tabContent"></div>
+
+        <!-- Sticky Pricing Footer -->
+        <footer class="price-footer">
+          <div class="price-rows">
+            <div class="price-row">
+              <span>Base MSRP</span>
+              <span id="footerBasePrice">$0</span>
+            </div>
+            <div class="price-row">
+              <span>Customizations (<span id="footerOptionCount">0</span>)</span>
+              <span id="footerOptionsPrice">+$0</span>
+            </div>
+            <div class="price-row tax-row" id="footerTaxRow">
+              <span id="footerTaxLabel">Est. Tax</span>
+              <span id="footerTaxPrice">$0</span>
+            </div>
+          </div>
+          <div class="price-total-row">
+            <div>
+              <span class="total-label">Estimated Total</span>
+              <span class="total-sub" id="footerCountryNote">United States • USD</span>
+            </div>
+            <span class="total-value" id="footerGrandTotal">$0</span>
+          </div>
+        </footer>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Itemized Quote Modal -->
+  <dialog id="quoteDialog" class="quote-dialog">
+    <div class="dialog-header">
+      <div>
+        <h2 id="dialogTitle">Bespoke Build Specification</h2>
+        <p id="dialogSubtitle" class="dialog-sub"></p>
+      </div>
+      <button class="btn-ghost" id="closeDialogBtn">Close</button>
+    </div>
+    <div class="dialog-body" id="dialogBody"></div>
+    <div class="dialog-footer">
+      <button class="btn-ghost" id="copyQuoteBtn">Copy Build Summary</button>
+      <button class="btn-primary" id="downloadSnapBtn">Download 3D Snapshot</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
